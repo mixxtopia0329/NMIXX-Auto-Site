@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NMIXX 韓語影音精選 · BAE 主推</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  
+  /* 淺色毛玻璃主題變數 */
+  :root{
+    --bg: transparent; 
+    --surface: rgba(255, 255, 255, 0.65); /* 卡片半透明，數字越小越透 */
+    --surface-2: rgba(255, 255, 255, 0.85); /* 內層元素半透明 */
+    --border: rgba(0, 0, 0, 0.08); /* 淺色邊框 */
+    --text: #2b2b36; /* 深色主文字 */
+    --muted: #5a5a6e; /* 深色次要文字 */
+    --accent: #d93d7c; /* 加深的粉色 */
+    --accent-2: #7c5ce0; /* 加深的紫色 */
+    --green: #16a34a;
+    --amber: #d97706;
+    --radius: 14px;
+  }
+
+  body{
+    /* 背景圖固定不隨捲動縮放，加上 45% 白色遮罩讓文字清楚 */
+    background: linear-gradient(rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.45)), 
+                url('bg.jpg') center center / cover fixed no-repeat;
+    color: var(--text); line-height:1.72;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height: 100vh;
+  }
+  .wrap{max-width:1100px;margin:0 auto;padding:0 18px}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    padding:44px 0 30px; border-bottom:1px solid var(--border);
+    background: transparent;
+  }
+  .kicker{
+    font-size:12px; font-weight:800; letter-spacing:.14em; color:var(--accent);
+    text-transform:uppercase; margin-bottom:10px;
+  }
+  .hero h1{
+    font-size:clamp(25px,5.2vw,34px); line-height:1.25; letter-spacing:-.02em;
+    background:linear-gradient(100deg, #2b2b36 20%, #d93d7c 60%, #7c5ce0 95%);
+    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+  }
+  .hero .sub{font-size:14px;color:var(--muted);margin-top:10px;max-width:560px}
+  .week-pill{
+    display:inline-flex; align-items:center; gap:8px; margin-top:18px;
+    padding:7px 16px; border-radius:999px; font-size:13px;
+    background:rgba(255,255,255,0.6); border:1px solid var(--border); color:var(--muted);
+  }
+  .week-pill strong{color:var(--accent);font-weight:700}
+
+  /* ---------- Tabs ---------- */
+  .tabs{
+    position:sticky; top:0; z-index:50;
+    background:rgba(255, 255, 255, 0.75); backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--border);
+  }
+  .tabs-inner{
+    max-width:1100px; margin:0 auto; display:flex; gap:6px;
+    overflow-x:auto; padding:10px 18px; scrollbar-width:none;
+  }
+  .tabs-inner::-webkit-scrollbar{display:none}
+  .tab{
+    white-space:nowrap; padding:8px 15px; border-radius:999px;
+    border:1px solid transparent; background:transparent; color:var(--muted);
+    font-size:13.5px; font-weight:600; cursor:pointer; font-family:inherit;
+    transition:all .16s ease;
+  }
+  .tab:hover{color:var(--text); background:rgba(0,0,0,0.05)}
+  .tab.active{
+    background:linear-gradient(135deg, var(--accent), var(--accent-2));
+    color:#fff;
+  }
+
+  /* ---------- Panels ---------- */
+  .panel{display:none;padding:28px 0 64px}
+  .panel.active{display:block;animation:fade .22s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* --- 四宮格網格排版 --- */
+  #weekList, #catList {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr); /* 兩欄等寬 */
+    gap: 20px; /* 卡片之間的間距 */
+    align-items: start; /* 確保卡片高度不一時不會被拉長 */
+  }
+
+  /* 在小螢幕（如手機或平板直向）自動切換回單欄 */
+  @media (max-width: 850px) {
+    #weekList, #catList {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* ---------- Card ---------- */
+  .card{
+    background:var(--surface); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+    border:1px solid var(--border); border-radius:var(--radius);
+    padding:20px; margin-bottom:0; box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+    display: flex; flex-direction: column;
+  }
+  .card-head{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .card h3{font-size:16px;line-height:1.45;margin:10px 0 14px;letter-spacing:-.01em; color: #1a1a24;}
+  .card h4{
+    font-size:12px; font-weight:800; letter-spacing:.09em;
+    color:var(--accent-2); margin:18px 0 8px;
+  }
+  .body-text{font-size:13.5px;color:#3b3b48;line-height:1.8}
+
+  .badge{
+    display:inline-block; font-size:11px; font-weight:700; padding:3px 10px;
+    border-radius:999px; color:var(--c,#fff);
+    background:rgba(255,255,255,.7);
+    background:color-mix(in srgb, var(--c,#888) 15%, transparent);
+    border:1px solid rgba(0,0,0,.08);
+    border:1px solid color-mix(in srgb, var(--c,#888) 40%, transparent);
+  }
+  .badge-seen{--c:var(--green)}
+  .badge-want{--c:var(--amber)}
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    display:inline-flex; align-items:center; justify-content: center; gap:6px; padding:8px 14px;
+    border-radius:10px; border:1px solid rgba(0,0,0,0.1); background:var(--surface-2);
+    color:var(--text); font-size:13px; font-weight:600; cursor:pointer;
+    text-decoration:none; font-family:inherit; transition:all .15s ease;
+  }
+  .btn:hover{border-color:rgba(0,0,0,0.2); background:#fff; transform: translateY(-1px);}
+  .btn.on{
+    background:rgba(217,61,124,.12); border-color:rgba(217,61,124,.4); color:var(--accent);
+  }
+  .btn.primary{
+    background:linear-gradient(135deg, var(--accent), var(--accent-2)); border:none; color:#fff;
+    box-shadow: 0 4px 12px rgba(217,61,124,0.2);
+  }
+  .btn.primary:hover{filter:brightness(1.08); transform: translateY(-1px);}
+  .btn.tiny{padding:5px 11px;font-size:12px;border-radius:8px}
+  .btn.danger:hover{border-color:#ef4444;color:#ef4444;background:#fef2f2}
+  .actions{display:flex;gap:8px;flex-wrap:wrap; margin-bottom: 8px;}
+
+  /* ---------- Expressions ---------- */
+  .expr-list{list-style:none;display:grid;gap:8px}
+  .expr{
+    display:flex; flex-direction:column; gap:6px; align-items:flex-start;
+    background:var(--surface-2); border:1px solid var(--border);
+    border-radius:10px; padding:12px 14px;
+  }
+  .expr .btn{ margin-top: 6px; align-self: flex-start; }
+  .expr-main{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .expr-sub{font-size:12.5px;color:var(--muted);line-height:1.6}
+  .ko{font-size:15px;font-weight:800;color:var(--accent);letter-spacing:.01em}
+  .zh{font-size:13.5px;color:var(--text); font-weight: 500;}
+
+  .tip{
+    margin-top:16px; font-size:12.5px; color:#4a4a5a;
+    background:rgba(124, 92, 224, 0.08); border-left:3px solid var(--accent-2);
+    padding:10px 14px; border-radius:0 8px 8px 0; line-height:1.7;
+  }
+
+  /* ---------- Row ---------- */
+  .row{
+    background:var(--surface); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+    border:1px solid var(--border);
+    border-radius:12px; padding:14px 16px; margin-bottom:10px;
+  }
+  .row-main{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .row-title{font-size:14.5px;font-weight:700;line-height:1.5; color: #1a1a24;}
+  .row-sub{font-size:11.5px;color:var(--muted);margin-top:5px}
+  .row-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+
+  /* ---------- Chips ---------- */
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+  .chip{
+    padding:7px 16px; border-radius:999px; border:1px solid var(--border);
+    background:var(--surface); color:var(--muted); font-size:13px; font-weight:600;
+    cursor:pointer; font-family:inherit; transition:all .15s ease;
+    backdrop-filter:blur(10px);
+  }
+  .chip:hover{color:var(--text);border-color:rgba(0,0,0,0.2)}
+  .chip.active{
+    background:rgba(217,61,124,.15); border-color:rgba(217,61,124,.5); color:var(--accent);
+  }
+
+  /* ---------- Section heading ---------- */
+  .section-h{
+    font-size:12px; letter-spacing:.11em; color:var(--muted);
+    font-weight:800; margin:28px 0 12px;
+  }
+  .section-h:first-child{margin-top:0}
+  .empty{color:var(--muted);font-size:13.5px;padding:18px 0; grid-column: 1 / -1;}
+
+  /* ---------- Notes ---------- */
+  .note-card{
+    background:var(--surface); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+    border:1px solid var(--border);
+    border-radius:12px; padding:16px; margin-bottom:12px;
+  }
+  .note-head{
+    display:flex; justify-content:space-between; align-items:center;
+    gap:10px; margin-bottom:12px;
+  }
+  .note-field{display:block;margin-bottom:9px}
+  .note-field > span{
+    display:block; font-size:11.5px; color:var(--muted);
+    margin-bottom:4px; font-weight:700;
+  }
+  .note-field input{
+    width:100%; background:var(--surface-2); border:1px solid rgba(0,0,0,0.1);
+    border-radius:8px; padding:8px 11px; color:var(--text);
+    font-size:13.5px; font-family:inherit; transition:border-color .15s;
+  }
+  .note-field input:focus{outline:none;border-color:var(--accent)}
+  .note-meta{font-size:11.5px;color:var(--muted);margin-top:8px}
+
+  /* ---------- Stats ---------- */
+  .stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+  .stat{
+    flex:1 1 140px; background:var(--surface); backdrop-filter:blur(12px);
+    border:1px solid var(--border); border-radius:12px; padding:14px 16px;
+  }
+  .stat b{display:block;font-size:26px;color:var(--accent);line-height:1.2}
+  .stat span{font-size:12px;color:var(--muted); font-weight:600;}
+
+  /* ---------- Footer ---------- */
+  footer{
+    border-top:1px solid var(--border); padding:32px 0 56px;
+    color:var(--muted); font-size:12.5px; line-height:1.85;
+    background: rgba(255,255,255,0.5); backdrop-filter: blur(10px);
+  }
+  footer code{
+    background:rgba(0,0,0,0.06); padding:2px 6px; border-radius:5px;
+    color:var(--accent); font-size:11.5px; font-family:ui-monospace,Menlo,monospace;
+  }
+
+  /* ---------- Toast ---------- */
+  #toast{
+    position:fixed; left:50%; bottom:28px; transform:translate(-50%,20px);
+    background:rgba(43, 43, 54, 0.95); color:#fff;
+    padding:10px 20px; border-radius:999px; font-size:13.5px; font-weight:600;
+    opacity:0; pointer-events:none; transition:all .25s ease; z-index:200;
+    box-shadow:0 8px 30px rgba(0,0,0,0.15);
+  }
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">BAE 主推 · 韓文聽力 × 日常溝通</p>
+    <h1>NMIXX 韓語影音精選</h1>
+    <p class="sub">每週 4 支官方影片，為韓文初學者挑選，附官方連結、精彩看點與值得留意的實用表達。</p>
+    <div class="week-pill">📅 本週：<strong id="weekLabel"></strong></div>
+  </div>
+</header>
+
+<nav class="tabs">
+  <div class="tabs-inner">
+    <button class="tab active" data-panel="week">本週推薦</button>
+    <button class="tab" data-panel="cat">分類瀏覽</button>
+    <button class="tab" data-panel="fav">我的收藏</button>
+    <button class="tab" data-panel="notes">韓語筆記</button>
+    <button class="tab" data-panel="review">複習紀錄</button>
+    <button class="tab" data-panel="history">歷史推薦</button>
+  </div>
+</nav>
+
+<main class="wrap">
+  <section class="panel active" id="panel-week">
+    <div id="weekList"></div>
+  </section>
+
+  <section class="panel" id="panel-cat">
+    <div class="chips" id="catChips">
+      <button class="chip active" data-cat="all">全部</button>
+      <button class="chip" data-cat="daily">日常對話</button>
+      <button class="chip" data-cat="variety">綜藝互動</button>
+      <button class="chip" data-cat="concert">演唱會相關</button>
+    </div>
+    <div id="catList"></div>
+  </section>
+
+  <section class="panel" id="panel-fav">
+    <h4 class="section-h">✓ 已看</h4>
+    <div id="favSeen"></div>
+    <h4 class="section-h">☆ 想看</h4>
+    <div id="favWant"></div>
+  </section>
+
+  <section class="panel" id="panel-notes">
+    <div id="noteList"></div>
+  </section>
+
+  <section class="panel" id="panel-review">
+    <div id="reviewStats" class="stats"></div>
+    <div id="reviewList"></div>
+  </section>
+
+  <section class="panel" id="panel-history">
+    <div id="historyList"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><strong>每週更新方式：</strong>打開這個檔案，找到 <code>APP.weekLabel</code> 與 <code>APP.weekVideos</code>，把本週 4 支影片換掉；再把上一週的 4 支貼到 <code>HISTORY</code> 陣列最前面。收藏、筆記與複習紀錄會依影片 <code>id</code> 自動保留，不會因為換週而消失。</p>
+    <p style="margin-top:12px">影片連結以 NMIXX 官方 YouTube 頻道與節目官方頻道為準；若連結失效，可用卡片上的關鍵字在官方頻道搜尋。韓文字幕請於播放器點 <code>CC</code> → 韓語。</p>
+  </div>
+</footer>
+
+<div id="toast"></div>
+
+<script>
+/* =========================================================
+   1. 資料區 —— 每週只需要改這裡
+   ========================================================= */
+
+const APP = {
+  weekLabel: "2026 年 12 月第 1 週",
+  weekVideos: [
+    {
+      id: "2026-12-w1-01",
+      category: "daily",
+      title: "《吃飯吧》Ep.260516（BAE × Sullyoon）",
+      link: "https://youtu.be/1XCTE76aTc4",
+      linkLabel: "開啟官方影片",
+      highlights: "BAE 與 Sullyoon 在輕鬆的用餐場景中自然聊天，話題圍繞日常近況、成員互動與食物。相較於團綜的多人搶話，這支影片的對話節奏較慢，很適合初學者練習「一來一往」的日常應答。BAE 在此類節目中通常會展現比較放鬆、口語化的說話方式，是累積生活會話語感的好素材。",
+      expressions: [
+        { ko: "잘 먹겠습니다", zh: "我開動了", note: "吃飯前的固定禮貌用語，日常出現頻率極高。" },
+        { ko: "진짜 맛있다", zh: "真的很好吃", note: "比單說 맛있다 更口語，適合回應食物話題。" },
+        { ko: "배고파", zh: "肚子餓", note: "非格式體，朋友之間常用的簡短表達。" }
+      ],
+      tip: "在 YouTube 播放器中開啟 CC → 韓語，可搭配韓文字幕逐句跟讀。"
+    },
+    {
+      id: "2026-12-w1-02",
+      category: "variety",
+      title: "《驚人的星期六》BAE 出演集（2026.05.16）",
+      link: "https://www.youtube.com/results?search_query=NMIXX+BAE+%EB%86%80%EB%9D%BC%EC%9A%B4+%ED%86%A0%EC%9A%94%EC%9D%BC",
+      linkLabel: "官方頻道搜尋",
+      highlights: "BAE 在這集以「裴密歐」角色出演，沉浸在角色設定中的她會出現許多即興反應、附和與吐槽，正是「綜藝互動」分類需要的多人對話素材。節目本身圍繞歌詞聽寫與食物獎勵，來賓之間的接話、打斷、驚呼非常密集，適合練習真實語速下的聽力反應。雖然語速偏快，但因為有明確的遊戲情境與字幕輔助，初學者可以「先看畫面猜意思，再開韓文字幕核對」，慢慢適應自然對話的節奏。",
+      expressions: [
+        { ko: "뭐라고요?", zh: "你說什麼？", note: "聽不清楚時最實用的請求重複用語。" },
+        { ko: "잠깐만요", zh: "等一下", note: "打斷或爭取思考時間的萬用句。" },
+        { ko: "대박", zh: "太厲害了／瘋了", note: "綜藝中高頻出現的感嘆詞，用來表達驚訝。" }
+      ],
+      tip: "此類節目通常有人工韓文字幕，建議先關字幕看一遍，再開韓文字幕對照語氣和停頓。"
+    },
+    {
+      id: "2026-12-w1-03",
+      category: "concert",
+      title: "《Day MIXX》巡演幕後花絮（歐洲場，2026.08.05）",
+      link: "https://www.youtube.com/results?search_query=NMIXX+Day+MIXX+Europe+behind",
+      linkLabel: "官方頻道搜尋",
+      highlights: "演唱會幕後花絮的對話場景通常分為「移動途中閒聊」、「後台準備」、「演出後感想」三段。BAE 在這些片段中的說話內容偏向「當下感受」與「對粉絲的感謝」，句子不長，但情緒真實，很適合練習表達心情與感謝的韓語。你可以學到成員們在疲憊、興奮、感動時的自然用語，這些表達在日常對話中也經常用得到。",
+      expressions: [
+        { ko: "긴장돼요", zh: "很緊張", note: "描述自己狀態的基本句型。" },
+        { ko: "설레요", zh: "很心動／很期待", note: "比 기대돼요 更帶情緒的說法。" },
+        { ko: "너무 감사합니다", zh: "非常感謝", note: "幕後感言中反覆出現的禮貌結尾。" }
+      ],
+      tip: "幕後花絮的收音有時較散，建議搭配韓文字幕確認聽不清楚的詞尾。"
+    },
+    {
+      id: "2026-12-w1-04",
+      category: "daily",
+      title: "《BAE 的深夜電台》嘉賓訪問（2026.10.12）",
+      link: "https://www.youtube.com/results?search_query=NMIXX+BAE+radio",
+      linkLabel: "官方頻道搜尋",
+      highlights: "廣播節目通常收音極佳，沒有過多的背景雜音。BAE 在電台裡分享日常 TMI 和對音樂的看法，對話節奏緩慢且清晰，是練習『純聽力』的最佳素材。你可以學到許多韓國年輕人常用的口語縮寫。",
+      expressions: [
+        { ko: "요즘 어떻게 지내요?", zh: "最近過得怎麼樣？", note: "韓國人見面最常用的問候語。" },
+        { ko: "완전 좋아해요", zh: "我超級喜歡", note: "완전 是口語中非常常見的強調詞。" },
+        { ko: "그쵸?", zh: "對吧？", note: "尋求對方認同的簡短附和語。" }
+      ],
+      tip: "建議戴耳機聽，並試著在不看字幕的情況下抓出這三個單字。"
+    }
+  ]
+};
+
+/* 歷史推薦 —— 之後每週把上一週的影片貼到最前面 */
+const HISTORY = [
+  {
+    id: "2026-11-w4-01", week: "2026 年 11 月第 4 週", category: "daily",
+    title: "《회포자》BAE 單獨 MC 精選（幼稚園篇）",
+    link: "https://www.youtube.com/results?search_query=NMIXX+BAE+%ED%9A%8C%ED%8F%AC%EC%9E%90",
+    note: "BAE 單獨主持，語速對初學者友善。"
+  },
+  {
+    id: "2026-11-w3-01", week: "2026 年 11 月第 3 週", category: "variety",
+    title: "《Workdol》BAE × 海嫄 Subway 打工",
+    link: "https://www.youtube.com/results?search_query=NMIXX+BAE+Workdol",
+    note: "兩人互動自然，有大量日常任務對話。"
+  },
+  {
+    id: "2026-11-w2-01", week: "2026 年 11 月第 2 週", category: "concert",
+    title: "《PICK NMIXX》BAE Focus 幕後",
+    link: "https://www.youtube.com/results?search_query=PICK+NMIXX+BAE",
+    note: "練習室與後台片段，短句多。"
+  },
+  {
+    id: "2026-11-w1-01", week: "2026 年 11 月第 1 週", category: "daily",
+    title: "《K 入坑之旅》BAE × Sullyoon 文化體驗",
+    link: "https://www.youtube.com/results?search_query=NMIXX+BAE+Sullyoon",
+    note: "主題式對話，適合累積主題詞彙。"
+  }
+];
+
+const CATS = {
+  daily:   { label: "日常對話",  color: "#16a34a" },
+  variety: { label: "綜藝互動",  color: "#d97706" },
+  concert: { label: "演唱會相關", color: "#7c5ce0" }
+};
+
+/* =========================================================
+   2. 狀態管理（localStorage）
+   ========================================================= */
+
+const LS_KEY = "nmixx_ko_studio_v2"; 
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(!raw) return { watch:{}, notes:[] };
+    const s = JSON.parse(raw);
+    return { watch: s.watch || {}, notes: s.notes || [] };
+  }catch(e){
+    return { watch:{}, notes:[] };
+  }
+}
+let state = loadState();
+function save(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){}
+}
+
+/* =========================================================
+   3. 工具函式
+   ========================================================= */
+
+function escapeHtml(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => (
+    {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]
+  ));
+}
+function fmtDate(ts){
+  const d = new Date(ts);
+  return `${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,"0")}/${String(d.getDate()).padStart(2,"0")}`;
+}
+let toastTimer;
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 1900);
+}
+function allVideos(){
+  const cur = APP.weekVideos.map(v => ({ ...v, week: APP.weekLabel, isCurrent: true }));
+  const old = HISTORY.map(v => ({ ...v, isCurrent: false }));
+  return cur.concat(old);
+}
+function findVideo(id){
+  return allVideos().find(v => v.id === id);
+}
+
+/* =========================================================
+   4. 渲染：影片卡片
+   ========================================================= */
+
+function renderCard(v){
+  const cat = CATS[v.category] || { label: "未分類", color: "#888" };
+  const st = state.watch[v.id];
+
+  const card = document.createElement("article");
+  card.className = "card";
+
+  const exprHtml = (v.expressions || []).map((e, i) => `
+    <li class="expr">
+      <div class="expr-main">
+        <span class="ko">${escapeHtml(e.ko)}</span>
+        <span class="zh">${escapeHtml(e.zh)}</span>
+      </div>
+      <div class="expr-sub">${escapeHtml(e.note || "")}</div>
+      <button class="btn tiny" data-note-video="${v.id}" data-note-idx="${i}">＋ 加入筆記</button>
+    </li>`).join("");
+
+  card.innerHTML = `
+    <div class="card-head">
+      <span class="badge" style="--c:${cat.color}">${cat.label}</span>
+      ${st === "seen" ? '<span class="badge badge-seen">已看</span>' : ""}
+      ${st === "want" ? '<span class="badge badge-want">想看</span>' : ""}
+    </div>
+    <h3>${escapeHtml(v.title)}</h3>
+    <div class="actions">
+      <a class="btn primary" href="${escapeHtml(v.link)}" target="_blank" rel="noopener">▶ ${escapeHtml(v.linkLabel || "官方影片")}</a>
+      <button class="btn ${st === "seen" ? "on" : ""}" data-act="seen" data-id="${v.id}">✓ 已看</button>
+      <button class="btn ${st === "want" ? "on" : ""}" data-act="want" data-id="${v.id}">☆ 想看</button>
+    </div>
+
+    <h4>精彩看點</h4>
+    <p class="body-text">${escapeHtml(v.highlights || "")}</p>
+
+    ${exprHtml ? `<h4>值得留意的實用韓語表達</h4><ul class="expr-list">${exprHtml}</ul>` : ""}
+
+    ${v.tip ? `<p class="tip">💡 ${escapeHtml(v.tip)}</p>` : ""}
+  `;
+  return card;
+}
+
+function renderRow(v){
+  const cat = CATS[v.category] || { label: "未分類", color: "#888" };
+  const st = state.watch[v.id];
+  const row = document.createElement("div");
+  row.className = "row";
+  row.innerHTML = `
+    <div class="row-main">
+      <span class="badge" style="--c:${cat.color}">${cat.label}</span>
+      <span class="row-title">${escapeHtml(v.title)}</span>
+    </div>
+    <div class="row-sub">${escapeHtml(v.week)}${v.note ? " · " + escapeHtml(v.note) : ""}</div>
+    <div class="row-actions">
+      <a class="btn tiny" href="${escapeHtml(v.link)}" target="_blank" rel="noopener">▶ 連結</a>
+      <button class="btn tiny ${st === "seen" ? "on" : ""}" data-act="seen" data-id="${v.id}">✓ 已看</button>
+      <button class="btn tiny ${st === "want" ? "on" : ""}" data-act="want" data-id="${v.id}">☆ 想看</button>
+    </div>
+  `;
+  return row;
+}
+
+/* =========================================================
+   5. 各面板渲染
+   ========================================================= */
+
+function renderWeek(){
+  const wrap = document.getElementById("weekList");
+  wrap.innerHTML = "";
+  APP.weekVideos.forEach(v => wrap.appendChild(renderCard(v)));
+}
+
+let catFilter = "all";
+function renderCategory(){
+  const wrap = document.getElementById("catList");
+  wrap.innerHTML = "";
+
+  const list = allVideos().filter(v => catFilter === "all" || v.category === catFilter);
+  const current = list.filter(v => v.isCurrent);
+  const past = list.filter(v => !v.isCurrent);
+
+  if(!list.length){
+    wrap.innerHTML = '<p class="empty">這個分類目前還沒有影片。</p>';
+    return;
+  }
+  if(current.length){
+    const h = document.createElement("h4");
+    h.className = "section-h";
+    h.textContent = "本週推薦";
+    h.style.gridColumn = "1 / -1"; // 讓標題跨越兩欄
+    wrap.appendChild(h);
+    current.forEach(v => wrap.appendChild(renderCard(v)));
+  }
+  if(past.length){
+    const h = document.createElement("h4");
+    h.className = "section-h";
+    h.textContent = "歷史推薦";
+    h.style.gridColumn = "1 / -1"; // 讓標題跨越兩欄
+    wrap.appendChild(h);
+    
+    // 歷史推薦的 row 卡片也是佔滿整行比較好看
+    past.forEach(v => {
+      const rowWrap = document.createElement("div");
+      rowWrap.style.gridColumn = "1 / -1"; 
+      rowWrap.appendChild(renderRow(v));
+      wrap.appendChild(rowWrap);
+    });
+  }
+}
+
+function renderFav(){
+  const seenWrap = document.getElementById("favSeen");
+  const wantWrap = document.getElementById("favWant");
+  const seen = allVideos().filter(v => state.watch[v.id] === "seen");
+  const want = allVideos().filter(v => state.watch[v.id] === "want");
+
+  seenWrap.innerHTML = "";
+  wantWrap.innerHTML = "";
+
+  if(seen.length) seen.forEach(v => seenWrap.appendChild(renderRow(v)));
+  else seenWrap.innerHTML = '<p class="empty">還沒有標記「已看」的影片。</p>';
+
+  if(want.length) want.forEach(v => wantWrap.appendChild(renderRow(v)));
+  else wantWrap.innerHTML = '<p class="empty">還沒有標記「想看」的影片。</p>';
+}
+
+function renderNotes(){
+  const wrap = document.getElementById("noteList");
+  wrap.innerHTML = "";
+
+  if(!state.notes.length){
+    wrap.innerHTML = '<p class="empty">還沒有筆記。到「本週推薦」的影片卡片，點「＋ 加入筆記」開始累積你的表達庫。</p>';
+    return;
+  }
+
+  state.notes.slice().reverse().forEach(n => {
+    const v = findVideo(n.videoId);
+    const card = document.createElement("div");
+    card.className = "note-card";
+    card.innerHTML = `
+      <div class="note-head">
+        <span class="ko">${escapeHtml(n.expr)}</span>
+        <button class="btn tiny danger" data-del-note="${n.id}">刪除</button>
+      </div>
+      <label class="note-field">
+        <span>意思</span>
+        <input data-note="${n.id}" data-field="meaning" value="${escapeHtml(n.meaning)}">
+      </label>
+      <label class="note-field">
+        <span>造樣造句</span>
+        <input data-note="${n.id}" data-field="sentence" placeholder="試著用這句造一個自己的句子…" value="${escapeHtml(n.sentence)}">
+      </label>
+      <div class="note-meta">來源：${v ? escapeHtml(v.title) : "（影片已移除）"} · 複習 ${n.reviews.length} 次</div>
+    `;
+    wrap.appendChild(card);
+  });
+}
+
+function renderReview(){
+  const wrap = document.getElementById("reviewList");
+  const stats = document.getElementById("reviewStats");
+  wrap.innerHTML = "";
+  stats.innerHTML = "";
+
+  if(!state.notes.length){
+    wrap.innerHTML = '<p class="empty">還沒有任何筆記可以複習。先去影片卡片把實用表達加進筆記吧。</p>';
+    return;
+  }
+
+  const total = state.notes.length;
+  const mastered = state.notes.filter(n => n.reviews.length >= 3).length;
+  const due = state.notes.filter(n => {
+    if(n.reviews.length >= 3) return false;
+    if(!n.reviews.length) return true;
+    return Date.now() - n.reviews[n.reviews.length - 1] > 7 * 864e5;
+  }).length;
+
+  stats.innerHTML = `
+    <div class="stat"><b>${total}</b><span>筆記總數</span></div>
+    <div class="stat"><b>${due}</b><span>待複習</span></div>
+    <div class="stat"><b>${mastered}</b><span>已掌握</span></div>
+  `;
+
+  state.notes.forEach(n => {
+    const count = n.reviews.length;
+    const mastered = count >= 3;
+    const last = count ? fmtDate(n.reviews[count - 1]) : "尚未複習";
+    const card = document.createElement("div");
+    card.className = "note-card";
+    card.innerHTML = `
+      <div class="note-head">
+        <span class="ko">${escapeHtml(n.expr)}</span>
+        ${mastered ? '<span class="badge badge-seen">已掌握</span>' : ""}
+      </div>
+      <div class="zh" style="margin-bottom:8px">${escapeHtml(n.meaning || "（尚未填寫意思）")}</div>
+      ${n.sentence ? `<div class="expr-sub" style="margin-bottom:8px">造句：${escapeHtml(n.sentence)}</div>` : ""}
+      <div class="note-meta">複習 ${count} 次 · 上次：${last}</div>
+      <div class="row-actions">
+        <button class="btn tiny on" data-review="${n.id}">＋ 複習一次</button>
+      </div>
+    `;
+    wrap.appendChild(card);
+  });
+}
+
+function renderHistory(){
+  const wrap = document.getElementById("historyList");
+  wrap.innerHTML = "";
+
+  if(!HISTORY.length){
+    wrap.innerHTML = '<p class="empty">還沒有歷史紀錄。</p>';
+    return;
+  }
+
+  const groups = [];
+  const map = new Map();
+  HISTORY.forEach(h => {
+    if(!map.has(h.week)){
+      const g = { week: h.week, items: [] };
+      map.set(h.week, g);
+      groups.push(g);
+    }
+    map.get(h.week).items.push(h);
+  });
+
+  groups.forEach(g => {
+    const h = document.createElement("h4");
+    h.className = "section-h";
+    h.textContent = g.week;
+    wrap.appendChild(h);
+    g.items.forEach(v => wrap.appendChild(renderRow(v)));
+  });
+}
+
+function refreshAll(){
+  renderWeek();
+  renderCategory();
+  renderFav();
+  renderNotes();
+  renderReview();
+  renderHistory();
+}
+
+/* =========================================================
+   6. 互動事件
+   ========================================================= */
+
+function switchPanel(name){
+  document.querySelectorAll(".tab").forEach(t => {
+    t.classList.toggle("active", t.dataset.panel === name);
+  });
+  document.querySelectorAll(".panel").forEach(p => {
+    p.classList.toggle("active", p.id === "panel-" + name);
+  });
+}
+
+document.addEventListener("click", e => {
+  // 分頁切換
+  const tab = e.target.closest(".tab");
+  if(tab){ switchPanel(tab.dataset.panel); return; }
+
+  // 分類 chips
+  const chip = e.target.closest(".chip");
+  if(chip){
+    catFilter = chip.dataset.cat;
+    document.querySelectorAll("#catChips .chip").forEach(c => {
+      c.classList.toggle("active", c === chip);
+    });
+    renderCategory();
+    return;
+  }
+
+  // 已看／想看
+  const actBtn = e.target.closest("[data-act]");
+  if(actBtn){
+    const id = actBtn.dataset.id;
+    const act = actBtn.dataset.act;
+    if(state.watch[id] === act) delete state.watch[id];
+    else state.watch[id] = act;
+    save();
+    refreshAll();
+    return;
+  }
+
+  // 加入筆記
+  const noteBtn = e.target.closest("[data-note-video]");
+  if(noteBtn){
+    const v = findVideo(noteBtn.dataset.noteVideo);
+    const idx = Number(noteBtn.dataset.noteIdx);
+    if(!v || !v.expressions || !v.expressions[idx]) return;
+    const ex = v.expressions[idx];
+    const exists = state.notes.some(n => n.videoId === v.id && n.expr === ex.ko);
+    if(exists){ toast("這句已經在筆記裡了"); return; }
+    state.notes.push({
+      id: "n" + Date.now() + Math.random().toString(36).slice(2, 6),
+      videoId: v.id,
+      expr: ex.ko,
+      meaning: ex.zh,
+      sentence: "",
+      created: Date.now(),
+      reviews: []
+    });
+    save();
+    refreshAll();
+    toast("已加入筆記 ✓");
+    return;
+  }
+
+  // 刪除筆記
+  const delBtn = e.target.closest("[data-del-note]");
+  if(delBtn){
+    if(confirm("確定要刪除這則筆記嗎？")){
+      state.notes = state.notes.filter(n => n.id !== delBtn.dataset.delNote);
+      save();
+      refreshAll();
+      toast("已刪除");
+    }
+    return;
+  }
+
+  // 複習一次
+  const revBtn = e.target.closest("[data-review]");
+  if(revBtn){
+    const n = state.notes.find(x => x.id === revBtn.dataset.review);
+    if(n){
+      n.reviews.push(Date.now());
+      save();
+      refreshAll();
+      toast("已記錄一次複習 ✓");
+    }
+    return;
+  }
+});
+
+// 筆記欄位即時儲存（不重繪，避免游標跳動）
+document.addEventListener("input", e => {
+  const inp = e.target.closest("input[data-note]");
+  if(!inp) return;
+  const n = state.notes.find(x => x.id === inp.dataset.note);
+  if(!n) return;
+  n[inp.dataset.field] = inp.value;
+  save();
+});
+
+/* =========================================================
+   7. 初始化
+   ========================================================= */
+
+document.getElementById("weekLabel").textContent = APP.weekLabel;
+refreshAll();
+</script>
+</body>
+</html>
