@@ -1,0 +1,34 @@
+name: Update YouTube Videos
+
+on:
+  schedule:
+    - cron: '0 0 * * *'  # 每天台灣時間早上 8 點執行
+  workflow_dispatch:      # 允許手動點擊執行
+
+jobs:
+  update-videos:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          
+      - name: Fetch latest videos
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: python fetch_videos.py
+        
+      - name: Commit and push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add latest_videos.json
+          if ! git diff --staged --quiet; then
+            git commit -m "Auto-update latest videos"
+            git push
+          fi
